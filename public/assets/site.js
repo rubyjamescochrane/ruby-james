@@ -109,6 +109,52 @@
     });
   }
 
+
+  /* ---------- Timeline: click a thumbnail to make it the main photo/video ---------- */
+  var FRAMES = {"Ruby in a leg brace and wheelchair after knee surgery at thirteen": "aspect-[3/4]", "Ruby training on the sand with MB Sand in Manhattan Beach": "aspect-[9/16]", "Ruby and her partner holding the 2026 CIF-SS Division 1 championship plaque": "aspect-[3/4]", "Ruby, her partner and coach with the 2026 CIF-SS Division 1 championship plaque": "aspect-[3/4]", "Ruby Cochrane in her Stanford jersey, holding a volleyball": "aspect-[2/3]"};
+  var MAIN_CLS = 'h-[38vh] w-full md:h-[42vh]';
+  var THUMB_BTN = 'h-16 w-24 cursor-pointer overflow-hidden opacity-75 transition-opacity hover:opacity-100 focus-visible:opacity-100 md:h-[8vh] md:w-[6vw]';
+  function itemLabel(node) {
+    var v = node.querySelector('video'); if (v) return v.getAttribute('aria-label') || '';
+    var i = node.querySelector('img'); return i ? (i.getAttribute('alt') || '') : '';
+  }
+  function setItemClass(node, cls) {
+    var isVideo = node.tagName === 'DIV' && node.querySelector('video');
+    node.className = (isVideo ? 'relative isolate overflow-hidden bg-ink ' : '') + cls;
+  }
+  document.querySelectorAll('#competition article').forEach(function (article) {
+    var main = article.firstElementChild;
+    var meta = main && main.nextElementSibling;
+    if (!main || !meta || !/^(FIGURE|DIV)$/.test(main.tagName) || !(main.querySelector('img,video'))) return;
+    var strip = article.querySelector('div.flex-wrap');
+    if (!strip) return;
+    var items = [main].concat([].map.call(strip.querySelectorAll('button'), function (b) { return b.firstElementChild; }));
+    var sel = 0;
+    function render() {
+      var cur = items[sel];
+      var frame = FRAMES[itemLabel(cur)];
+      setItemClass(cur, frame ? frame + ' h-[38vh] w-auto self-start md:h-[42vh]' : MAIN_CLS);
+      article.insertBefore(cur, meta);
+      strip.innerHTML = '';
+      items.forEach(function (it, idx) {
+        if (idx === sel) return;
+        setItemClass(it, 'h-full w-full');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = THUMB_BTN;
+        b.setAttribute('aria-label', 'Show ' + itemLabel(it));
+        b.appendChild(it);
+        b.addEventListener('click', function () { sel = idx; render(); });
+        strip.appendChild(b);
+      });
+      article.querySelectorAll('video').forEach(function (v) {
+        v.muted = true; var p = v.play(); if (p && p.catch) p.catch(function () {});
+      });
+      reqStory();
+    }
+    render();
+  });
+
   /* ---------- wire up ---------- */
   function onScroll() { onScrollHeader(); reqStory(); reqPar(); }
   window.addEventListener('scroll', onScroll, { passive: true });

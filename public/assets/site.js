@@ -84,7 +84,8 @@
       var data = {
         name: fd.get('name') || '', company: fd.get('company') || '',
         email: fd.get('email') || '', note: fd.get('note') || '',
-        mediaKit: fd.get('mediaKit') === 'on'
+        mediaKit: fd.get('mediaKit') === 'on',
+        website: fd.get('website') || ''
       };
       fetch('/api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r; })
